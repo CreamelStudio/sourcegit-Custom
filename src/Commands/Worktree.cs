@@ -174,6 +174,34 @@ namespace SourceGit.Commands
             return await ExecAsync().ConfigureAwait(false);
         }
 
+        internal async Task<Models.Worktree> FindLinkedForBranchAsync(string branch)
+        {
+            var worktrees = await ReadRegisteredAsync().ConfigureAwait(false);
+            var current = Path.TrimEndingDirectorySeparator(Path.GetFullPath(WorkingDirectory));
+            var pathComparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            for (var i = 1; i < worktrees.Count; i++)
+            {
+                var worktree = worktrees[i];
+                if (worktree.Branch == branch && !Path.GetFullPath(worktree.FullPath).Equals(current, pathComparison))
+                    return worktree;
+            }
+
+            return null;
+        }
+
+        internal async Task<bool> RemoveForBranchAsync(string branch, string fullpath, bool force)
+        {
+            var worktree = await FindLinkedForBranchAsync(branch).ConfigureAwait(false);
+            if (worktree?.FullPath != fullpath)
+            {
+                if (RaiseError)
+                    RaiseException(App.Text("DeleteBranch.WorktreeChanged"));
+                return false;
+            }
+
+            return await RemoveAsync(fullpath, force).ConfigureAwait(false);
+        }
+
         public async Task<bool> RemoveAsync(string fullpath, bool force)
         {
             if (force)

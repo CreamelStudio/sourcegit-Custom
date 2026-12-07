@@ -32,6 +32,11 @@ namespace SourceGit.ViewModels
             set;
         }
 
+        public bool HasLinkedWorktree => Target.IsLocal && !Target.IsCurrent &&
+            !string.IsNullOrEmpty(Target.WorktreePath) && !_repo.Worktrees.Exists(w => w.IsMain && w.IsAttachedTo(Target));
+
+        public bool ForceRemoveWorktree { get; set; }
+
         public DeleteBranch(Repository repo, Models.Branch branch)
         {
             _repo = repo;
@@ -50,6 +55,16 @@ namespace SourceGit.ViewModels
 
         public override async Task<bool> Sure()
         {
+            var worktreeCommand = new Commands.Worktree(_repo.FullPath);
+            var worktree = HasLinkedWorktree ? await worktreeCommand.FindLinkedForBranchAsync(Target.FullName) : null;
+            var forceWorktree = ForceRemoveWorktree;
+            if (worktree != null)
+            {
+                var message = App.Text(forceWorktree ? "DeleteBranch.ConfirmForceWorktree" : "DeleteBranch.ConfirmWorktree", worktree.FullPath, Target.Name);
+                if (!await App.AskConfirmAsync(message, Models.ConfirmButtonType.YesNo))
+                    return true;
+            }
+
             using var lockWatcher = _repo.LockWatcher();
             ProgressDescription = "Deleting branch...";
 
@@ -61,6 +76,9 @@ namespace SourceGit.ViewModels
             {
                 do
                 {
+                    if (worktree != null && !await worktreeCommand.Use(log).RemoveForBranchAsync(Target.FullName, worktree.FullPath, forceWorktree))
+                        break;
+
                     succ = await new Commands.Branch(_repo.FullPath, Target.Name)
                         .Use(log)
                         .DeleteLocalAsync(Force);

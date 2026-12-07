@@ -51,6 +51,25 @@ internal static class WorktreeChecks
                 await Git(repository, "branch", "--show-current") == currentBranch, "Automatic cleanup preserves dirty files, untracked files and the selected branch.");
             File.WriteAllText(Path.Combine(repository, "tracked.txt"), "fixture");
 
+            var worktreeCommand = new SourceGit.Commands.Worktree(repository) { RaiseError = false };
+            var liveBranch = new SourceGit.Commands.Branch(repository, "live") { RaiseError = false };
+            var liveWorktree = await worktreeCommand.FindLinkedForBranchAsync("refs/heads/live");
+            Check(liveWorktree?.FullPath == live.Replace('\\', '/'), "Find the linked worktree to confirm its path before deleting.");
+            Check(await worktreeCommand.FindLinkedForBranchAsync($"refs/heads/{currentBranch}") == null &&
+                await new SourceGit.Commands.Worktree(live).FindLinkedForBranchAsync("refs/heads/live") == null, "Never offer to remove the main or current worktree.");
+            Check(!await liveBranch.DeleteLocalAsync(false), "Git blocks deletion while the branch is still checked out.");
+            Check(!await worktreeCommand.RemoveForBranchAsync("refs/heads/live", liveWorktree.FullPath, false) && File.Exists(Path.Combine(live, "untracked.txt")), "Normal removal protects uncommitted changes.");
+            await Git(live, "switch", "-c", "changed-during-confirmation");
+            Check(!await worktreeCommand.RemoveForBranchAsync("refs/heads/live", liveWorktree.FullPath, true) && Directory.Exists(live), "A stale confirmation cannot delete a worktree now used by another branch.");
+            await Git(live, "switch", "live");
+            Check(await worktreeCommand.RemoveForBranchAsync("refs/heads/live", liveWorktree.FullPath, true) && !Directory.Exists(live) && await liveBranch.DeleteLocalAsync(false), "Explicitly forced removal releases the dirty worktree before deleting its branch.");
+
+            var clean = Path.Combine(root, "clean folder 삭제");
+            await Git(repository, "worktree", "add", "-b", "clean", clean);
+            var cleanWorktree = await worktreeCommand.FindLinkedForBranchAsync("refs/heads/clean");
+            Check(await worktreeCommand.RemoveForBranchAsync("refs/heads/clean", cleanWorktree.FullPath, false) && !Directory.Exists(clean) &&
+                await new SourceGit.Commands.Branch(repository, "clean") { RaiseError = false }.DeleteLocalAsync(false), "A clean worktree and its branch can both be removed without force.");
+
             var checkout = Path.Combine(root, "checkout missing");
             await Git(repository, "worktree", "add", "-b", "checkout-missing", checkout);
             DeleteFixture(root, checkout);

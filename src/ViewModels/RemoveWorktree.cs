@@ -34,6 +34,8 @@ namespace SourceGit.ViewModels
                 .RemoveAsync(Target.FullPath, Force);
 
             log.Complete();
+            if (succ)
+                _repo.MarkBranchesDirtyManually();
             return succ;
         }
 

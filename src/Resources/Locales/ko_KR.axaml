@@ -367,8 +367,13 @@
   <x:String x:Key="Text.DeinitSubmodule.Path" xml:space="preserve">서브모듈:</x:String>
   <x:String x:Key="Text.DeleteBranch" xml:space="preserve">브랜치 삭제</x:String>
   <x:String x:Key="Text.DeleteBranch.Branch" xml:space="preserve">브랜치:</x:String>
+  <x:String x:Key="Text.DeleteBranch.ConfirmForceWorktree" xml:space="preserve">{0} 워크트리와 커밋되지 않은 변경을 영구적으로 제거한 뒤 {1} 브랜치를 삭제할까요?</x:String>
+  <x:String x:Key="Text.DeleteBranch.ConfirmWorktree" xml:space="preserve">{0} 워크트리를 제거한 뒤 {1} 브랜치를 삭제할까요?</x:String>
+  <x:String x:Key="Text.DeleteBranch.Force" xml:space="preserve">병합되지 않은 커밋이 있어도 브랜치 강제 삭제</x:String>
+  <x:String x:Key="Text.DeleteBranch.ForceWorktree" xml:space="preserve">커밋되지 않은 변경까지 워크트리 강제 제거</x:String>
   <x:String x:Key="Text.DeleteBranch.IsRemoteTip" xml:space="preserve">원격 브랜치를 삭제하려고 합니다!!!</x:String>
   <x:String x:Key="Text.DeleteBranch.WithTrackingRemote" xml:space="preserve">원격 브랜치 ${0}$도 함께 삭제</x:String>
+  <x:String x:Key="Text.DeleteBranch.WorktreeChanged" xml:space="preserve">연결된 워크트리가 바뀌었습니다. 워크트리를 확인하고 다시 시도하세요.</x:String>
   <x:String x:Key="Text.DeleteMultiBranch" xml:space="preserve">여러 브랜치 삭제</x:String>
   <x:String x:Key="Text.DeleteMultiBranch.Tip" xml:space="preserve">한 번에 여러 브랜치를 삭제하려고 합니다. 실행하기 전에 다시 한번 확인하세요!</x:String>
   <x:String x:Key="Text.DeleteMultiTags" xml:space="preserve">여러 태그 삭제</x:String>
@@ -781,8 +786,8 @@
   <x:String x:Key="Text.RemoteCM.Fetch" xml:space="preserve">Fetch</x:String>
   <x:String x:Key="Text.RemoteCM.OpenInBrowser" xml:space="preserve">브라우저에서 열기</x:String>
   <x:String x:Key="Text.RemoteCM.Prune" xml:space="preserve">정리</x:String>
-  <x:String x:Key="Text.RemoveWorktree" xml:space="preserve">워크트리 제거 확인</x:String>
-  <x:String x:Key="Text.RemoveWorktree.Force" xml:space="preserve">`--force` 옵션 활성화</x:String>
+  <x:String x:Key="Text.RemoveWorktree" xml:space="preserve">이 워크트리를 제거할까요?</x:String>
+  <x:String x:Key="Text.RemoveWorktree.Force" xml:space="preserve">커밋되지 않은 변경까지 강제 제거</x:String>
   <x:String x:Key="Text.RemoveWorktree.Target" xml:space="preserve">대상:</x:String>
   <x:String x:Key="Text.RenameBranch" xml:space="preserve">브랜치 이름 변경</x:String>
   <x:String x:Key="Text.RenameBranch.Name" xml:space="preserve">새 이름:</x:String>
