@@ -34,6 +34,23 @@
   <x:String x:Key="Text.Presets.Save" xml:space="preserve">Save current screen</x:String>
   <x:String x:Key="Text.Presets.Apply" xml:space="preserve">Apply</x:String>
   <x:String x:Key="Text.Presets.Clear" xml:space="preserve">Clear</x:String>
+  <x:String x:Key="Text.Shortcuts.Settings">Shortcuts</x:String>
+  <x:String x:Key="Text.Shortcuts.Tabs">Repository tabs</x:String>
+  <x:String x:Key="Text.Shortcuts.Views">Graph / Changes / Stashes switcher</x:String>
+  <x:String x:Key="Text.Shortcuts.Branches">Branch list</x:String>
+  <x:String x:Key="Text.Shortcuts.Graph">Commit graph</x:String>
+  <x:String x:Key="Text.Shortcuts.Changes">Changed files</x:String>
+  <x:String x:Key="Text.Shortcuts.ChangeDetail">Change details</x:String>
+  <x:String x:Key="Text.Shortcuts.Toolbar">Repository toolbar</x:String>
+  <x:String x:Key="Text.Shortcuts.DiscardAll">Discard all changes (confirm with Enter)</x:String>
+  <x:String x:Key="Text.Shortcuts.Instructions">Select a shortcut and press its new keys. Esc cancels. Use the arrow keys and Enter to navigate the focused area.</x:String>
+  <x:String x:Key="Text.Shortcuts.Listening">Press keys…</x:String>
+  <x:String x:Key="Text.Shortcuts.Clear">Clear</x:String>
+  <x:String x:Key="Text.Shortcuts.Reset">Default</x:String>
+  <x:String x:Key="Text.Shortcuts.Unassigned">Unassigned</x:String>
+  <x:String x:Key="Text.Shortcuts.Unavailable">This key combination is reserved. Try a different combination.</x:String>
+  <x:String x:Key="Text.Shortcuts.Conflict">Already assigned to {0}.</x:String>
+  <x:String x:Key="Text.Shortcuts.Help">See Preferences → Shortcuts for area navigation and other repository shortcuts.</x:String>
   <x:String x:Key="Text.Presets.Saved" xml:space="preserve">Saved {0} ({1} tabs).</x:String>
   <x:String x:Key="Text.Presets.Cleared" xml:space="preserve">Cleared {0}.</x:String>
   <x:String x:Key="Text.Presets.Empty" xml:space="preserve">Ctrl+F{0} is empty. Save a preset in Preferences → Presets.</x:String>

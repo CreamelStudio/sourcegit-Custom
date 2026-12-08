@@ -442,7 +442,7 @@ namespace SourceGit.ViewModels
 
         public void DiscardAllChanges()
         {
-            if (_repo.CanCreatePopup())
+            if (!_repo.IsBare && _repo.CanCreatePopup())
                 _repo.ShowPopup(new Discard(_repo));
         }
 

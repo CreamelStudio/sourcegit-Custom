@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -18,6 +19,54 @@ namespace SourceGit.Views
         public RepositoryToolbar()
         {
             InitializeComponent();
+            AddHandler(KeyDownEvent, OnToolbarNavigation, RoutingStrategies.Tunnel);
+        }
+
+        internal void FocusToolbar() => FetchButton.Focus(NavigationMethod.Directional);
+
+        private async void OnToolbarNavigation(object sender, KeyEventArgs e)
+        {
+            if (e.KeyModifiers != KeyModifiers.None || e.Source is not Control source ||
+                source.FindAncestorOfType<Button>(true) is not { } focused || DataContext is not ViewModels.Repository repo)
+                return;
+
+            if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down)
+            {
+                var buttons = this.GetVisualDescendants().OfType<Button>()
+                    .Where(x => x.IsEffectivelyVisible && x.IsEffectivelyEnabled && x.Focusable && x.IsTabStop)
+                    .ToList();
+                var current = buttons.IndexOf(focused);
+                if (current >= 0)
+                {
+                    var step = e.Key is Key.Left or Key.Up ? -1 : 1;
+                    buttons[(current + step + buttons.Count) % buttons.Count].Focus(NavigationMethod.Directional);
+                    e.Handled = true;
+                }
+            }
+            else if (e.Key is Key.Enter or Key.Space)
+            {
+                // These four buttons use Tapped to preserve the Ctrl-click behavior.
+                if (focused == FetchButton)
+                {
+                    e.Handled = true;
+                    await repo.FetchAsync(false);
+                }
+                else if (focused == PullButton)
+                {
+                    e.Handled = true;
+                    await repo.PullAsync(false);
+                }
+                else if (focused == PushButton)
+                {
+                    e.Handled = true;
+                    await repo.PushAsync(false);
+                }
+                else if (focused == StashButton)
+                {
+                    e.Handled = true;
+                    await repo.StashAllAsync(false);
+                }
+            }
         }
 
         private void OpenProject(object sender, RoutedEventArgs e)
@@ -357,18 +406,6 @@ namespace SourceGit.Views
             }
         }
 
-        private async void FetchDirectlyByHotKey(object sender, RoutedEventArgs e)
-        {
-            if (App.GetLauncher() is { CommandPalette: { } } launcher)
-                return;
-
-            if (DataContext is ViewModels.Repository repo)
-            {
-                await repo.FetchAsync(true);
-                e.Handled = true;
-            }
-        }
-
         private async void Pull(object sender, TappedEventArgs e)
         {
             if (DataContext is ViewModels.Repository repo)
@@ -378,35 +415,11 @@ namespace SourceGit.Views
             }
         }
 
-        private async void PullDirectlyByHotKey(object sender, RoutedEventArgs e)
-        {
-            if (App.GetLauncher() is { CommandPalette: { } } launcher)
-                return;
-
-            if (DataContext is ViewModels.Repository repo)
-            {
-                await repo.PullAsync(true);
-                e.Handled = true;
-            }
-        }
-
         private async void Push(object sender, TappedEventArgs e)
         {
             if (DataContext is ViewModels.Repository repo)
             {
                 await repo.PushAsync(e.KeyModifiers is KeyModifiers.Control);
-                e.Handled = true;
-            }
-        }
-
-        private async void PushDirectlyByHotKey(object sender, RoutedEventArgs e)
-        {
-            if (App.GetLauncher() is { CommandPalette: { } } launcher)
-                return;
-
-            if (DataContext is ViewModels.Repository repo)
-            {
-                await repo.PushAsync(true);
                 e.Handled = true;
             }
         }

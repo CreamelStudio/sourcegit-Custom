@@ -1,0 +1,11 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="SourceGit.Views.ShortcutSettings">
+  <Grid Margin="12" RowDefinitions="Auto,*,Auto">
+    <TextBlock x:Name="Instructions" Margin="0,0,0,8" TextWrapping="Wrap"/>
+    <ScrollViewer Grid.Row="1" MaxHeight="420" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="ShortcutRows" Spacing="4" Margin="0,0,8,0"/>
+    </ScrollViewer>
+    <TextBlock x:Name="ShortcutStatus" Grid.Row="2" Margin="0,8,0,0" MinHeight="20" TextWrapping="Wrap"/>
+  </Grid>
+</UserControl>

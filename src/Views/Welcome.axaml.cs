@@ -454,6 +454,8 @@ namespace SourceGit.Views
             _startDragTreeNode = false;
         }
 
+        internal void FocusRepositoryList() => TreeContainer.FocusSelection(true);
+
         private void OnDoubleTappedTreeNode(object sender, TappedEventArgs e)
         {
             if (sender is Grid { DataContext: ViewModels.RepositoryNode node })

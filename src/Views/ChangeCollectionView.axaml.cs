@@ -271,6 +271,10 @@ namespace SourceGit.Views
                 container.Focus();
         }
 
+        internal bool FocusChanges() => this.FindDescendantOfType<ChangeCollectionContainer>()?.FocusSelection(true) == true;
+
+        internal bool HasVisibleChanges => this.FindDescendantOfType<ChangeCollectionContainer>() is { ItemCount: > 0 };
+
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);

@@ -169,6 +169,7 @@ namespace SourceGit.Views
 
             UpdateGitVersion();
             InitializeComponent();
+            KeyboardShortcutsHeader.Text = Models.RepositoryShortcut.Text("Shortcuts.Settings");
         }
 
         protected override async void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)

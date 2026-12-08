@@ -6,7 +6,9 @@
              xmlns:c="using:SourceGit.Converters"
              mc:Ignorable="d" d:DesignWidth="500" d:DesignHeight="450"
              x:Class="SourceGit.Views.Discard"
-             x:DataType="vm:Discard">
+             x:DataType="vm:Discard"
+             Focusable="True"
+             IsTabStop="False">
   <StackPanel Orientation="Vertical" Margin="8,0,0,0">
     <StackPanel Orientation="Horizontal">
       <Path Width="16" Height="16"

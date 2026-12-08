@@ -951,6 +951,12 @@
             </ContentControl>
           </Grid>
         </TabItem>
+        <TabItem x:Name="KeyboardShortcutsTab">
+          <TabItem.Header>
+            <TextBlock x:Name="KeyboardShortcutsHeader" Classes="tab_header"/>
+          </TabItem.Header>
+          <v:ShortcutSettings/>
+        </TabItem>
         <TabItem x:Name="PresetsTab">
           <TabItem.Header>
             <TextBlock Classes="tab_header" Text="{DynamicResource Text.Presets}"/>

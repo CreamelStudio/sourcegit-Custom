@@ -236,7 +236,7 @@
                      HorizontalAlignment="Center"/>
         </StackPanel>
 
-        <ContentControl Content="{Binding DetailContext}">
+        <ContentControl x:Name="ChangeDetailPanel" Content="{Binding DetailContext}" Focusable="True" IsTabStop="False">
           <ContentControl.DataTemplates>
             <DataTemplate DataType="vm:Conflict">
               <v:Conflict/>

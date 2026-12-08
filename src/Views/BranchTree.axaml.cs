@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Threading.Tasks;
 
 using Avalonia;
 using Avalonia.Collections;
@@ -317,6 +319,17 @@ namespace SourceGit.Views
         public BranchTree()
         {
             InitializeComponent();
+            BranchesPresenter.AddHandler(KeyDownEvent, OnBranchNavigation, RoutingStrategies.Tunnel);
+        }
+
+        internal bool HasSelection => BranchesPresenter.SelectedIndex >= 0;
+
+        internal bool FocusBranches()
+        {
+            if (!HasSelection && Rows.FirstOrDefault(x => x.Backend is Models.Branch { IsCurrent: true }) is { } current)
+                BranchesPresenter.SelectedItem = current;
+
+            return BranchesPresenter.FocusSelection(true);
         }
 
         public void Select(Models.Branch branch)
@@ -637,23 +650,64 @@ namespace SourceGit.Views
             }
         }
 
+        private async void OnBranchNavigation(object sender, KeyEventArgs e)
+        {
+            if (e.KeyModifiers != KeyModifiers.None || BranchesPresenter.SelectedItems is not [ViewModels.BranchTreeNode node] ||
+                e.Source is not Control source || source.FindAncestorOfType<Button>(true) != null)
+                return;
+
+            if (e.Key == Key.Enter)
+            {
+                e.Handled = true;
+                await ActivateBranchNodeAsync(node);
+            }
+            else if (e.Key == Key.Right && node.Children.Count > 0)
+            {
+                e.Handled = true;
+                if (!node.IsExpanded)
+                    ToggleNodeIsExpanded(node);
+                else
+                {
+                    BranchesPresenter.SelectedItem = node.Children[0];
+                    BranchesPresenter.FocusSelection();
+                }
+            }
+            else if (e.Key == Key.Left)
+            {
+                e.Handled = true;
+                if (!node.IsBranch && node.IsExpanded)
+                {
+                    ToggleNodeIsExpanded(node);
+                    return;
+                }
+
+                for (var i = BranchesPresenter.SelectedIndex - 1; i >= 0; --i)
+                {
+                    if (Rows[i].Depth >= node.Depth)
+                        continue;
+
+                    BranchesPresenter.SelectedIndex = i;
+                    BranchesPresenter.FocusSelection();
+                    break;
+                }
+            }
+        }
+
         private async void OnDoubleTappedBranchNode(object sender, TappedEventArgs _)
         {
             if (sender is Grid { DataContext: ViewModels.BranchTreeNode node })
-            {
-                if (node.Backend is Models.Branch branch)
-                {
-                    if (branch.IsCurrent)
-                        return;
+                await ActivateBranchNodeAsync(node);
+        }
 
-                    if (DataContext is ViewModels.Repository { Settings: not null } repo)
-                        await repo.CheckoutBranchAsync(branch);
-                }
-                else
-                {
-                    ToggleNodeIsExpanded(node);
-                }
+        private async Task ActivateBranchNodeAsync(ViewModels.BranchTreeNode node)
+        {
+            if (node.Backend is Models.Branch branch)
+            {
+                if (!branch.IsCurrent && DataContext is ViewModels.Repository { Settings: not null } repo)
+                    await repo.CheckoutBranchAsync(branch);
             }
+            else
+                ToggleNodeIsExpanded(node);
         }
 
         private void MakeRows(List<ViewModels.BranchTreeNode> rows, List<ViewModels.BranchTreeNode> nodes, int depth)

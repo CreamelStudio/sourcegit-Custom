@@ -7,7 +7,10 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
+
+using SourceGit.Models;
 
 namespace SourceGit.Views
 {
@@ -46,6 +49,7 @@ namespace SourceGit.Views
                 CaptionHeight = new GridLength(38);
 
             InitializeComponent();
+            AddHandler(KeyDownEvent, OnRepositoryShortcut, RoutingStrategies.Tunnel);
             PositionChanged += OnPositionChanged;
 
             var layout = ViewModels.Preferences.Instance.Layout;
@@ -128,6 +132,79 @@ namespace SourceGit.Views
                 layout.LauncherWidth = Width;
                 layout.LauncherHeight = Height;
             }
+        }
+
+        private async void OnRepositoryShortcut(object sender, KeyEventArgs e)
+        {
+            if (DataContext is not ViewModels.Launcher { CommandPalette: null, ActivePage: { Popup: null } page } ||
+                e.Source is not Visual source || source.FindAncestorOfType<MenuBase>(true) != null ||
+                source.FindAncestorOfType<TextBox>(true) is { IsReadOnly: false } ||
+                source.FindAncestorOfType<AvaloniaEdit.TextEditor>(true) is { IsReadOnly: false })
+                return;
+
+            var repo = page.Data as ViewModels.Repository;
+            if (RepositoryTabs.IsTabListFocused && e is { Key: Key.Enter, KeyModifiers: KeyModifiers.None })
+            {
+                e.Handled = true;
+                if (repo != null)
+                    FocusRepositoryArea(page, repo, RepositoryShortcutAction.Views);
+                else
+                    this.FindDescendantOfType<Welcome>()?.FocusRepositoryList();
+                return;
+            }
+
+            var overrides = ViewModels.Preferences.Instance.KeyboardShortcuts;
+            foreach (var shortcut in RepositoryShortcut.All)
+            {
+                if (!RepositoryShortcut.Matches(shortcut.GetGesture(overrides), e.Key, e.KeyModifiers))
+                    continue;
+
+                var action = shortcut.Action;
+                if (action == RepositoryShortcutAction.Tabs)
+                {
+                    e.Handled = true;
+                    _pendingAreaFocus?.Abort();
+                    RepositoryTabs.FocusTabs();
+                }
+                else if (repo != null)
+                {
+                    e.Handled = true;
+                    switch (action)
+                    {
+                        case RepositoryShortcutAction.Fetch: await repo.FetchAsync(true); break;
+                        case RepositoryShortcutAction.Pull: await repo.PullAsync(true); break;
+                        case RepositoryShortcutAction.Push: await repo.PushAsync(true); break;
+                        case RepositoryShortcutAction.Stash: await repo.StashAllAsync(false); break;
+                        case RepositoryShortcutAction.NewBranch: repo.CreateNewBranch(); break;
+                        case RepositoryShortcutAction.Refresh: repo.RefreshAll(); break;
+                        case RepositoryShortcutAction.DiscardAll: repo.WorkingCopy?.DiscardAllChanges(); break;
+                        default: FocusRepositoryArea(page, repo, action); break;
+                    }
+                }
+
+                return;
+            }
+        }
+
+        private void FocusRepositoryArea(ViewModels.LauncherPage page, ViewModels.Repository repo, RepositoryShortcutAction action)
+        {
+            var view = this.GetVisualDescendants().OfType<Repository>().FirstOrDefault(x => ReferenceEquals(x.DataContext, repo));
+            if (action == RepositoryShortcutAction.Graph || action == RepositoryShortcutAction.Branches && view?.IsNormalSidebarVisible != true)
+                repo.SelectedViewIndex = 0;
+            else if (action is RepositoryShortcutAction.Changes or RepositoryShortcutAction.ChangeDetail && !repo.IsBare)
+                repo.SelectedViewIndex = 1;
+
+            _pendingAreaFocus?.Abort();
+            _pendingAreaFocus = Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (DataContext is not ViewModels.Launcher { CommandPalette: null } vm || vm.ActivePage != page || page.Popup != null)
+                    return;
+
+                if (action == RepositoryShortcutAction.Toolbar)
+                    this.GetVisualDescendants().OfType<RepositoryToolbar>().FirstOrDefault(x => ReferenceEquals(x.DataContext, repo))?.FocusToolbar();
+                else
+                    (view ?? this.FindDescendantOfType<Repository>())?.FocusArea(action);
+            }, DispatcherPriority.Loaded);
         }
 
         protected override async void OnKeyDown(KeyEventArgs e)
@@ -318,13 +395,7 @@ namespace SourceGit.Views
             }
             else if (e.Key == Key.F5)
             {
-                if (vm.ActivePage.Data is ViewModels.Repository repo)
-                {
-                    repo.RefreshAll();
-                    e.Handled = true;
-                    return;
-                }
-                else if (vm.ActivePage.Data is ViewModels.Welcome welcome)
+                if (vm.ActivePage.Data is ViewModels.Welcome welcome)
                 {
                     e.Handled = true;
                     await welcome.UpdateStatusAsync(true, null);
@@ -466,6 +537,7 @@ namespace SourceGit.Views
 
         private GridLength _captionHeight = new(32);
         private WindowState _lastWindowState = WindowState.Normal;
+        private DispatcherOperation _pendingAreaFocus;
     }
 }
 

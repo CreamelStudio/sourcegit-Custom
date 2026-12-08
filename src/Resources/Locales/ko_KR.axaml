@@ -22,6 +22,23 @@
   <x:String x:Key="Text.Histories.Filter.Limit" xml:space="preserve">{0}개까지 표시</x:String>
   <x:String x:Key="Text.Histories.Filter.Close" xml:space="preserve">필터 닫기 (Esc)</x:String>
   <x:String x:Key="Text.Hotkeys.Repo.ToggleSearchCommits" xml:space="preserve">커밋 필터 열기</x:String>
+  <x:String x:Key="Text.Shortcuts.Settings">단축키</x:String>
+  <x:String x:Key="Text.Shortcuts.Tabs">저장소 탭</x:String>
+  <x:String x:Key="Text.Shortcuts.Views">그래프 / 변경사항 / 스태시 목록</x:String>
+  <x:String x:Key="Text.Shortcuts.Branches">브랜치 목록</x:String>
+  <x:String x:Key="Text.Shortcuts.Graph">커밋 그래프</x:String>
+  <x:String x:Key="Text.Shortcuts.Changes">변경 파일 목록</x:String>
+  <x:String x:Key="Text.Shortcuts.ChangeDetail">변경사항 상세</x:String>
+  <x:String x:Key="Text.Shortcuts.Toolbar">저장소 도구 모음</x:String>
+  <x:String x:Key="Text.Shortcuts.DiscardAll">전체 변경사항 버리기 (Enter로 확인)</x:String>
+  <x:String x:Key="Text.Shortcuts.Instructions">단축키를 선택하고 새 키를 누르세요. Esc로 취소할 수 있습니다. 이동한 영역에서는 방향키와 Enter를 사용하세요.</x:String>
+  <x:String x:Key="Text.Shortcuts.Listening">키를 누르세요…</x:String>
+  <x:String x:Key="Text.Shortcuts.Clear">비우기</x:String>
+  <x:String x:Key="Text.Shortcuts.Reset">기본값</x:String>
+  <x:String x:Key="Text.Shortcuts.Unassigned">미지정</x:String>
+  <x:String x:Key="Text.Shortcuts.Unavailable">예약된 키 조합입니다. 다른 조합을 사용하세요.</x:String>
+  <x:String x:Key="Text.Shortcuts.Conflict">'{0}'에 이미 지정된 키입니다.</x:String>
+  <x:String x:Key="Text.Shortcuts.Help">설정 → 단축키에서 화면 이동과 저장소 작업의 단축키를 확인하고 바꿀 수 있습니다.</x:String>
   <x:String x:Key="Text.Repository.UnityMissing" xml:space="preserve">Unity 프로젝트를 찾을 수 없습니다. 저장소를 새로고침한 뒤 다시 시도하세요.</x:String>
   <x:String x:Key="Text.Repository.UnityEditorMissing" xml:space="preserve">Unity Hub의 설치 폴더에서 Unity {0}을 찾지 못했습니다. Hub에서 같은 버전을 설치한 뒤 다시 시도하세요.</x:String>
   <x:String x:Key="Text.Repository.UnityLaunchFailed" xml:space="preserve">Unity를 열지 못했습니다: {0}</x:String>

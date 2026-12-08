@@ -28,6 +28,8 @@ namespace SourceGit.Views
                 layout.StashesLeftWidth = new GridLength(leftWidth, GridUnitType.Pixel);
         }
 
+        internal void FocusStashes() => StashList.FocusSelection(true);
+
         private async void OnStashListKeyDown(object sender, KeyEventArgs e)
         {
             if (DataContext is ViewModels.StashesPage { SelectedStash: { } stash } vm)

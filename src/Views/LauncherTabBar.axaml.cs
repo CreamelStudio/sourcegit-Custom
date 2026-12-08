@@ -63,6 +63,27 @@ namespace SourceGit.Views
         public LauncherTabBar()
         {
             InitializeComponent();
+            LauncherTabsList.AddHandler(KeyDownEvent, OnTabNavigation, RoutingStrategies.Tunnel);
+        }
+
+        internal bool IsTabListFocused => LauncherTabsList.IsKeyboardFocusWithin;
+
+        internal void FocusTabs() => LauncherTabsList.FocusSelection();
+
+        private void OnTabNavigation(object sender, KeyEventArgs e)
+        {
+            if (e.KeyModifiers != KeyModifiers.None || DataContext is not ViewModels.Launcher vm)
+                return;
+
+            if (e.Key is Key.Left or Key.Up)
+                vm.GotoPrevTab();
+            else if (e.Key is Key.Right or Key.Down)
+                vm.GotoNextTab();
+            else
+                return;
+
+            FocusTabs();
+            e.Handled = true;
         }
 
         public override void Render(DrawingContext context)

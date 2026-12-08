@@ -67,7 +67,7 @@
       </Border>
 
       <!-- Stash List -->
-      <ListBox Grid.Row="2"
+      <ListBox x:Name="StashList" Grid.Row="2" Focusable="True" IsTabStop="False"
                Background="{DynamicResource Brush.Contents}"
                ItemsSource="{Binding VisibleStashes}"
                SelectedItem="{Binding SelectedStash, Mode=TwoWay}"

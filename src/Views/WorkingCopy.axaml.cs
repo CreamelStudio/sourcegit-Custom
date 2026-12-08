@@ -18,6 +18,22 @@ namespace SourceGit.Views
             InitializeComponent();
         }
 
+        internal void FocusChanges()
+        {
+            if (DataContext is ViewModels.WorkingCopy { SelectedStaged.Count: > 0 } ||
+                !UnstagedChangesView.HasVisibleChanges && StagedChangesView.HasVisibleChanges)
+                StagedChangesView.FocusChanges();
+            else
+                UnstagedChangesView.FocusChanges();
+        }
+
+        internal void FocusChangeDetail()
+        {
+            var editor = ChangeDetailPanel.FindDescendantOfType<ThemedTextDiffPresenter>();
+            if (editor?.TextArea.Focus(NavigationMethod.Directional) != true)
+                ChangeDetailPanel.Focus(NavigationMethod.Directional);
+        }
+
         private void OnMainLayoutSizeChanged(object sender, SizeChangedEventArgs e)
         {
             if (sender is not Grid grid)

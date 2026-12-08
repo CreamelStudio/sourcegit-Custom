@@ -297,6 +297,14 @@ namespace SourceGit.Views
 
     public partial class Histories : UserControl
     {
+        internal void FocusGraph()
+        {
+            if (CommitListContainer.SelectedIndex < 0 && DataContext is ViewModels.Histories { Commits.Count: > 0 })
+                CommitListContainer.SelectedIndex = 0;
+
+            CommitListContainer.Focus(NavigationMethod.Directional);
+        }
+
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (!e.Handled && e.Key == Key.Escape && DataContext is ViewModels.Histories { IsCommitFilterVisible: true })

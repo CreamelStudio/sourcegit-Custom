@@ -64,6 +64,64 @@ namespace SourceGit.Views
         {
             _sidebarWidth = new GridLength(ViewModels.Preferences.Instance.Layout.RepositorySidebarWidth);
             InitializeComponent();
+            RepositoryViews.AddHandler(KeyDownEvent, OnViewNavigation, RoutingStrategies.Tunnel);
+        }
+
+        internal void FocusArea(Models.RepositoryShortcutAction action)
+        {
+            switch (action)
+            {
+                case Models.RepositoryShortcutAction.Views:
+                    RepositoryViews.FocusSelection();
+                    break;
+                case Models.RepositoryShortcutAction.Branches:
+                    if (DataContext is not ViewModels.Repository repo)
+                        break;
+
+                    if (RemoteBranchTree.IsEffectivelyVisible && RemoteBranchTree.HasSelection && RemoteBranchTree.FocusBranches())
+                        break;
+
+                    if (LocalBranchTree.Rows.Count > 0)
+                    {
+                        repo.IsLocalBranchGroupExpanded = true;
+                        UpdateLayout();
+                        if (LocalBranchTree.FocusBranches())
+                            break;
+                    }
+
+                    if (RemoteBranchTree.Rows.Count > 0)
+                    {
+                        repo.IsRemoteGroupExpanded = true;
+                        UpdateLayout();
+                        if (RemoteBranchTree.FocusBranches())
+                            break;
+                    }
+
+                    LocalBranchGroup.Focus(NavigationMethod.Directional);
+                    break;
+                case Models.RepositoryShortcutAction.Graph:
+                    this.FindDescendantOfType<Histories>()?.FocusGraph();
+                    break;
+                case Models.RepositoryShortcutAction.Changes:
+                    this.FindDescendantOfType<WorkingCopy>()?.FocusChanges();
+                    break;
+                case Models.RepositoryShortcutAction.ChangeDetail:
+                    this.FindDescendantOfType<WorkingCopy>()?.FocusChangeDetail();
+                    break;
+            }
+        }
+
+        private void OnViewNavigation(object sender, KeyEventArgs e)
+        {
+            if (e is not { Key: Key.Enter, KeyModifiers: KeyModifiers.None })
+                return;
+
+            if (RepositoryViews.SelectedIndex == 2)
+                this.FindDescendantOfType<StashesPage>()?.FocusStashes();
+            else
+                FocusArea(RepositoryViews.SelectedIndex == 1 ? Models.RepositoryShortcutAction.Changes : Models.RepositoryShortcutAction.Graph);
+
+            e.Handled = true;
         }
 
         protected override void OnLoaded(RoutedEventArgs e)

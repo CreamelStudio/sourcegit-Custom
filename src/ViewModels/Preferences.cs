@@ -11,6 +11,8 @@ namespace SourceGit.ViewModels
 {
     public class Preferences : ObservableObject
     {
+        public Dictionary<string, string> KeyboardShortcuts { get; set; } = new();
+
         [JsonIgnore]
         public static Preferences Instance
         {

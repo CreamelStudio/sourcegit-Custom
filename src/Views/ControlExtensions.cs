@@ -4,12 +4,32 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
+using Avalonia.Input;
 using Avalonia.Media;
 
 namespace SourceGit.Views
 {
     public static class ControlExtensions
     {
+        internal static bool FocusSelection(this ListBox list, bool selectFirst = false)
+        {
+            if (!list.IsEffectivelyVisible)
+                return false;
+
+            if (selectFirst && list.SelectedIndex < 0 && list.ItemCount > 0)
+                list.SelectedIndex = 0;
+
+            var index = list.SelectedIndex;
+            if (index >= 0)
+            {
+                list.ScrollIntoView(index);
+                if (list.ContainerFromIndex(index)?.Focus(NavigationMethod.Directional) == true)
+                    return true;
+            }
+
+            return list.Focus(NavigationMethod.Directional);
+        }
+
         public static Control CreateFromViewModels(object data)
         {
             var dataTypeName = data.GetType().FullName;
