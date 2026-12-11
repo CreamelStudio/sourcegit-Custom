@@ -76,7 +76,7 @@ namespace SourceGit.ViewModels
             {
                 do
                 {
-                    if (worktree != null && !await worktreeCommand.Use(log).RemoveForBranchAsync(Target.FullName, worktree.FullPath, forceWorktree))
+                    if (worktree != null && !await worktreeCommand.Use(log).RemoveAsync(worktree, forceWorktree))
                         break;
 
                     succ = await new Commands.Branch(_repo.FullPath, Target.Name)

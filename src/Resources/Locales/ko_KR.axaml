@@ -803,7 +803,7 @@
   <x:String x:Key="Text.RemoteCM.Fetch" xml:space="preserve">Fetch</x:String>
   <x:String x:Key="Text.RemoteCM.OpenInBrowser" xml:space="preserve">브라우저에서 열기</x:String>
   <x:String x:Key="Text.RemoteCM.Prune" xml:space="preserve">정리</x:String>
-  <x:String x:Key="Text.RemoveWorktree" xml:space="preserve">이 워크트리를 제거할까요?</x:String>
+  <x:String x:Key="Text.RemoveWorktree" xml:space="preserve">브랜치를 유지하고 선택한 워크트리를 제거할까요?</x:String>
   <x:String x:Key="Text.RemoveWorktree.Force" xml:space="preserve">커밋되지 않은 변경까지 강제 제거</x:String>
   <x:String x:Key="Text.RemoveWorktree.Target" xml:space="preserve">대상:</x:String>
   <x:String x:Key="Text.RenameBranch" xml:space="preserve">브랜치 이름 변경</x:String>
@@ -1063,6 +1063,8 @@
   <x:String x:Key="Text.Worktree.Open" xml:space="preserve">열기</x:String>
   <x:String x:Key="Text.Worktree.Path" xml:space="preserve">경로</x:String>
   <x:String x:Key="Text.Worktree.Remove" xml:space="preserve">제거</x:String>
+  <x:String x:Key="Text.Worktree.RemoveSelected" xml:space="preserve">선택한 워크트리 {0}개 제거...</x:String>
+  <x:String x:Key="Text.Worktree.Missing" xml:space="preserve">워크트리를 찾을 수 없어 이 탭의 새로고침을 중지했습니다. ({0})</x:String>
   <x:String x:Key="Text.Worktree.Unlock" xml:space="preserve">잠금 해제</x:String>
   <x:String x:Key="Text.Yes" xml:space="preserve">예</x:String>
   <x:String x:Key="Text.RepositoryTools">저장소 도구</x:String>

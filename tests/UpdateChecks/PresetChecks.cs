@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Threading.Tasks;
 
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -116,7 +117,7 @@ internal static class PresetChecks
             throw new Exception(message);
     }
 
-    public static void CheckLauncher()
+    public static async Task CheckLauncherAsync()
     {
         var root = Path.Combine(Path.GetTempPath(), "SourceGit.PresetChecks", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -186,7 +187,14 @@ internal static class PresetChecks
             Check(launcher.IsPresetModified, "Track bulk tab closures.");
             launcher.AddNewTab();
             Check(!launcher.IsPresetModified, "Continue observing a tab collection replaced by CloseOtherTabs.");
-            launcher.CloseAll();
+            try
+            {
+                await WorktreeChecks.CheckRemovalAndTabsAsync(launcher, root);
+            }
+            finally
+            {
+                launcher.CloseAll();
+            }
             Check(!File.Exists(Path.Combine(root, "preference_tmp.json")), "Tests must not enable writes to a running application's preferences.");
             Console.WriteLine("Launcher preset checks passed: quick save, active label, modification/revert tracking, observer cleanup, selection, page reuse, failed-open recovery and operation guards.");
         }
@@ -194,7 +202,12 @@ internal static class PresetChecks
         {
             directories.ConfigDir = configDir;
             directories.CacheDir = cacheDir;
-            Directory.Delete(root, true);
+            // Repository refreshes may still have short-lived Git processes exiting on Windows.
+            for (var attempt = 0; ; attempt++)
+            {
+                try { WorktreeChecks.DeleteFixture(root, root); break; }
+                catch (IOException) when (attempt < 20) { await Task.Delay(100); }
+            }
         }
     }
 }

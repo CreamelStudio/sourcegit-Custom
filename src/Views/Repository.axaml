@@ -485,7 +485,9 @@
                          Margin="6,0,4,0"
                          Classes="repo_left_content_list"
                          ItemsSource="{Binding Worktrees, Mode=OneWay}"
-                         SelectionMode="Single"
+                         SelectionMode="Multiple"
+                         SelectionChanged="OnWorktreesSelectionChanged"
+                         KeyDown="OnWorktreesKeyDown"
                          PropertyChanged="OnWorktreeListPropertyChanged"
                          IsVisible="{Binding IsWorktreeGroupExpanded, Mode=OneWay}">
                   <ListBox.Styles>

@@ -65,6 +65,7 @@ namespace SourceGit.ViewModels
             get => _activePage;
             set
             {
+                ResetMissingWorktreeTab(value);
                 if (SetProperty(ref _activePage, value))
                     PostActivePageChanged();
             }
@@ -384,20 +385,12 @@ namespace SourceGit.ViewModels
             if (Pages.Count == 1)
             {
                 var last = Pages[0];
-                if (last.Data is Repository repo)
+                if (last.Data is Repository)
                 {
                     _activeWorkspace.Repositories.Clear();
                     _activeWorkspace.ActiveIdx = 0;
 
-                    if (last.Node.IsUnmanaged)
-                        last.Node.SaveMinimalInfo(repo.GitDir);
-                    repo.Close();
-
-                    Welcome.Instance.ClearSearchFilter();
-                    last.Node = new RepositoryNode() { Id = Guid.NewGuid().ToString() };
-                    last.Data = Welcome.Instance;
-                    last.Popup?.Cleanup();
-                    last.Popup = null;
+                    ResetToWelcome(last);
 
                     PostActivePageChanged();
                     GC.Collect();
@@ -514,6 +507,7 @@ namespace SourceGit.ViewModels
                 node.LoadMinimalInfo(gitDir);
 
             var repo = new Repository(isBare, node.Id, gitDir);
+            _missingWorktrees.Remove(repo.FullPath);
             repo.Open();
 
             if (page == null)
@@ -606,6 +600,7 @@ namespace SourceGit.ViewModels
             node.LoadMinimalInfo(gitDir);
 
             var repo = new Repository(false, node.Id, gitDir);
+            _missingWorktrees.Remove(repo.FullPath);
             repo.Open();
 
             var page = new LauncherPage(node, repo);
@@ -634,12 +629,39 @@ namespace SourceGit.ViewModels
                 var id = page.Node.Id.Replace('\\', '/').TrimEnd('/');
                 if (id.Equals(notification.Group, StringComparison.OrdinalIgnoreCase))
                 {
+                    if (notification.IsError && ResetMissingWorktreeTab(page))
+                        return;
                     page.Notifications.Add(notification);
                     return;
                 }
             }
 
-            _activePage?.Notifications.Add(notification);
+            // Commands already in flight can finish after their worktree tab has been reset.
+            if (!notification.IsError || !_missingWorktrees.Contains(notification.Group))
+                _activePage?.Notifications.Add(notification);
+        }
+
+        private bool ResetMissingWorktreeTab(LauncherPage page)
+        {
+            if (page?.Data is not Repository { IsMissingWorktree: true } repo)
+                return false;
+
+            _missingWorktrees.Add(repo.FullPath);
+            ResetToWelcome(page);
+            page.Notifications.Add(new Models.Notification { Message = App.Text("Worktree.Missing", repo.FullPath) });
+            if (page == _activePage)
+                PostActivePageChanged();
+            return true;
+        }
+
+        private void ResetToWelcome(LauncherPage page)
+        {
+            CloseRepositoryInTab(page);
+            page.ClearNotifications();
+            page.ChangeDirtyState(page.DirtyState, true);
+            Welcome.Instance.ClearSearchFilter();
+            page.Node = new RepositoryNode() { Id = Guid.NewGuid().ToString() };
+            page.Data = Welcome.Instance;
         }
 
         private string GetRepositoryGitDir(string repo)
@@ -768,6 +790,7 @@ namespace SourceGit.ViewModels
         private WorkspacePreset _activePreset;
         private LayoutInfo _presetLayout;
         private bool _isPresetModified;
+        private readonly HashSet<string> _missingWorktrees = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         private LauncherPage _activePage;
         private bool _ignoreIndexChange;
         private string _title = string.Empty;

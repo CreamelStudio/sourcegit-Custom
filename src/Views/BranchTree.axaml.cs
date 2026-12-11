@@ -581,6 +581,22 @@ namespace SourceGit.Views
 
                     menu.Items.Add(mergeMulti);
                     menu.Items.Add(new MenuItem() { Header = "-" });
+                    if (AreLinkedBranches(branches))
+                    {
+                        var targets = GetBranchWorktrees(repo, branches);
+                        var remove = new MenuItem();
+                        remove.Header = App.Text("Worktree.RemoveSelected", targets.Length);
+                        remove.Icon = this.CreateMenuIcon("Icons.Worktree");
+                        remove.IsEnabled = targets.All(w => w is { CanRemove: true });
+                        remove.Tag = "Delete/Back";
+                        remove.Click += (_, ev) =>
+                        {
+                            repo.RemoveWorktrees(targets);
+                            ev.Handled = true;
+                        };
+                        menu.Items.Add(remove);
+                        deleteMulti.Tag = null;
+                    }
                     menu.Items.Add(deleteMulti);
                 }
 
@@ -620,11 +636,13 @@ namespace SourceGit.Views
                         CollectBranchesInNode(branches, node);
                 }
 
-                if (branches.Find(x => x.IsCurrent) != null)
+                if (branches.Count == 0 || branches.Find(x => x.IsCurrent) != null)
                     return;
 
                 if (branches.Count == 1)
                     repo.DeleteBranch(branches[0]);
+                else if (AreLinkedBranches(branches))
+                    repo.RemoveWorktrees(GetBranchWorktrees(repo, branches));
                 else
                     repo.DeleteMultipleBranches(branches, branches[0].IsLocal);
 
@@ -649,6 +667,12 @@ namespace SourceGit.Views
                 }
             }
         }
+
+        private static bool AreLinkedBranches(List<Models.Branch> branches) =>
+            branches.Count > 1 && branches.All(b => b.IsLocal && !string.IsNullOrEmpty(b.WorktreePath));
+
+        private static ViewModels.Worktree[] GetBranchWorktrees(ViewModels.Repository repo, List<Models.Branch> branches) =>
+            branches.Select(b => repo.Worktrees.Find(w => w.Backend.Branch == b.FullName && w.IsAttachedTo(b))).ToArray();
 
         private async void OnBranchNavigation(object sender, KeyEventArgs e)
         {

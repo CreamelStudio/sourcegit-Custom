@@ -250,18 +250,40 @@ namespace SourceGit.Views
         {
             RemoteBranchTree.UnselectAll();
             TagsList.UnselectAll();
+            WorktreeList.UnselectAll();
         }
 
         private void OnRemoteBranchTreeSelectionChanged(object _1, RoutedEventArgs _2)
         {
             LocalBranchTree.UnselectAll();
             TagsList.UnselectAll();
+            WorktreeList.UnselectAll();
         }
 
         private void OnTagsSelectionChanged(object _1, RoutedEventArgs _2)
         {
             LocalBranchTree.UnselectAll();
             RemoteBranchTree.UnselectAll();
+            WorktreeList.UnselectAll();
+        }
+
+        private void OnWorktreesSelectionChanged(object _, SelectionChangedEventArgs e)
+        {
+            if (e.AddedItems.Count == 0)
+                return;
+
+            LocalBranchTree.UnselectAll();
+            RemoteBranchTree.UnselectAll();
+            TagsList.UnselectAll();
+        }
+
+        private void OnWorktreesKeyDown(object _, KeyEventArgs e)
+        {
+            if (e.Key is (Key.Delete or Key.Back) && e.KeyModifiers == KeyModifiers.None && DataContext is ViewModels.Repository repo)
+            {
+                repo.RemoveWorktrees(WorktreeList.SelectedItems.OfType<ViewModels.Worktree>().ToArray());
+                e.Handled = true;
+            }
         }
 
         private void OnWorktreeContextRequested(object sender, ContextRequestedEventArgs e)
@@ -269,6 +291,27 @@ namespace SourceGit.Views
             if (sender is Control { DataContext: ViewModels.Worktree worktree } ctrl && DataContext is ViewModels.Repository repo)
             {
                 var menu = new ContextMenu();
+
+                if (!WorktreeList.SelectedItems.Contains(worktree))
+                    WorktreeList.SelectedItem = worktree;
+                var targets = WorktreeList.SelectedItems.OfType<ViewModels.Worktree>().ToArray();
+                var remove = new MenuItem();
+                remove.Header = targets.Length > 1 ? App.Text("Worktree.RemoveSelected", targets.Length) : App.Text("Worktree.Remove");
+                remove.Icon = this.CreateMenuIcon("Icons.Clear");
+                remove.IsEnabled = targets.All(w => w.CanRemove);
+                remove.Click += (_, ev) =>
+                {
+                    repo.RemoveWorktrees(targets);
+                    ev.Handled = true;
+                };
+
+                if (targets.Length > 1)
+                {
+                    menu.Items.Add(remove);
+                    menu.Open(ctrl);
+                    e.Handled = true;
+                    return;
+                }
 
                 var switchTo = new MenuItem();
                 switchTo.Header = App.Text("Worktree.Open");
@@ -307,16 +350,6 @@ namespace SourceGit.Views
                     menu.Items.Add(loc);
                 }
 
-                var remove = new MenuItem();
-                remove.Header = App.Text("Worktree.Remove");
-                remove.Icon = this.CreateMenuIcon("Icons.Clear");
-                remove.IsEnabled = !worktree.IsCurrent && !worktree.IsMain;
-                remove.Click += (_, ev) =>
-                {
-                    if (repo.CanCreatePopup())
-                        repo.ShowPopup(new ViewModels.RemoveWorktree(repo, worktree));
-                    ev.Handled = true;
-                };
                 menu.Items.Add(remove);
 
                 var copy = new MenuItem();

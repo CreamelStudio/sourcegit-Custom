@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using SourceGit.Models;
+using VM = SourceGit.ViewModels;
 
 internal static class WorktreeChecks
 {
@@ -58,16 +59,16 @@ internal static class WorktreeChecks
             Check(await worktreeCommand.FindLinkedForBranchAsync($"refs/heads/{currentBranch}") == null &&
                 await new SourceGit.Commands.Worktree(live).FindLinkedForBranchAsync("refs/heads/live") == null, "Never offer to remove the main or current worktree.");
             Check(!await liveBranch.DeleteLocalAsync(false), "Git blocks deletion while the branch is still checked out.");
-            Check(!await worktreeCommand.RemoveForBranchAsync("refs/heads/live", liveWorktree.FullPath, false) && File.Exists(Path.Combine(live, "untracked.txt")), "Normal removal protects uncommitted changes.");
+            Check(!await worktreeCommand.RemoveAsync(liveWorktree, false) && File.Exists(Path.Combine(live, "untracked.txt")), "Normal removal protects uncommitted changes.");
             await Git(live, "switch", "-c", "changed-during-confirmation");
-            Check(!await worktreeCommand.RemoveForBranchAsync("refs/heads/live", liveWorktree.FullPath, true) && Directory.Exists(live), "A stale confirmation cannot delete a worktree now used by another branch.");
+            Check(!await worktreeCommand.RemoveAsync(liveWorktree, true) && Directory.Exists(live), "A stale confirmation cannot delete a worktree now used by another branch.");
             await Git(live, "switch", "live");
-            Check(await worktreeCommand.RemoveForBranchAsync("refs/heads/live", liveWorktree.FullPath, true) && !Directory.Exists(live) && await liveBranch.DeleteLocalAsync(false), "Explicitly forced removal releases the dirty worktree before deleting its branch.");
+            Check(await worktreeCommand.RemoveAsync(liveWorktree, true) && !Directory.Exists(live) && await liveBranch.DeleteLocalAsync(false), "Explicitly forced removal releases the dirty worktree before deleting its branch.");
 
             var clean = Path.Combine(root, "clean folder 삭제");
             await Git(repository, "worktree", "add", "-b", "clean", clean);
             var cleanWorktree = await worktreeCommand.FindLinkedForBranchAsync("refs/heads/clean");
-            Check(await worktreeCommand.RemoveForBranchAsync("refs/heads/clean", cleanWorktree.FullPath, false) && !Directory.Exists(clean) &&
+            Check(await worktreeCommand.RemoveAsync(cleanWorktree, false) && !Directory.Exists(clean) &&
                 await new SourceGit.Commands.Branch(repository, "clean") { RaiseError = false }.DeleteLocalAsync(false), "A clean worktree and its branch can both be removed without force.");
 
             var checkout = Path.Combine(root, "checkout missing");
@@ -113,6 +114,50 @@ internal static class WorktreeChecks
         Console.WriteLine("Worktree checks passed: stale server/Client registrations, direct checkout/delete/add, branch/file preservation, locked and detached worktrees, spaces/Unicode and incomplete folders.");
     }
 
+    public static async Task CheckRemovalAndTabsAsync(VM.Launcher launcher, string root)
+    {
+        var repository = Path.Combine(root, "batch-main");
+        var first = Path.Combine(root, "batch one");
+        var second = Path.Combine(root, "batch two");
+        await Init(repository);
+        await Git(repository, "worktree", "add", "-b", "one", first);
+        await Git(repository, "worktree", "add", "-b", "two", second);
+        var head = await Git(repository, "rev-parse", "HEAD");
+        var worktrees = VM.Worktree.Build(repository, await new SourceGit.Commands.Worktree(repository).ReadAllAsync());
+        var one = worktrees.Single(w => w.Name == "one");
+        var two = worktrees.Single(w => w.Name == "two");
+        var repo = new VM.Repository(false, repository, Path.Combine(repository, ".git"));
+
+        launcher.AddNewTab();
+        launcher.OpenRepositoryInTab(one.FullPath, null);
+        var stalePage = launcher.ActivePage;
+        Check(stalePage.Data is VM.Repository { IsMissingWorktree: false }, "Open a live linked worktree in a tab.");
+        launcher.AddNewTab();
+        var otherPage = launcher.ActivePage;
+
+        File.WriteAllText(Path.Combine(second, "tracked.txt"), "keep");
+        var removal = new VM.RemoveWorktree(repo, [one, two]);
+        Check(!await removal.Sure() && removal.Targets.SequenceEqual([two]), "A partial failure leaves only the remaining targets in the confirmation.");
+        Check(!Directory.Exists(first) && File.ReadAllText(Path.Combine(second, "tracked.txt")) == "keep", "Normal batch removal protects a dirty worktree.");
+        var otherNotifications = otherPage.Notifications.Count;
+        launcher.ActivePage = stalePage;
+        Notification.Send(one.FullPath, "late worktree error", true);
+        launcher.ActivePage = otherPage;
+        Notification.Send(one.FullPath, "another late worktree error", true);
+        launcher.ActivePage = stalePage;
+        Check(stalePage.Data is VM.Welcome, "The missing worktree tab must return to the repository list.");
+        Check(stalePage.Notifications.Count == 1, $"The missing worktree must report once. Messages: {string.Join(" | ", stalePage.Notifications.Select(n => n.Message))}");
+        Check(otherPage.Notifications.Count == otherNotifications, "Late worktree errors must not move to the active tab.");
+        Check(!launcher.ActiveWorkspace.Repositories.Contains(one.FullPath), "The workspace must forget the deleted worktree.");
+
+        await Git(second, "restore", "tracked.txt");
+        Check(await removal.Sure() && removal.Targets.Count == 0 && !Directory.Exists(second), "Retry removes the remaining target.");
+        Check(await Git(repository, "rev-parse", "one") == head && await Git(repository, "rev-parse", "two") == head, "Batch removal retains both branch refs and commits.");
+        Notification.Send(repository.Replace('\\', '/'), "unrelated error", true);
+        Check(stalePage.Notifications.Count == 2, "Errors for other repositories are still shown.");
+        Console.WriteLine("Batch worktree removal, partial retry, branch preservation and stale-tab notification checks passed.");
+    }
+
     private static async Task Init(string repository)
     {
         Directory.CreateDirectory(repository);
@@ -131,7 +176,7 @@ internal static class WorktreeChecks
         return result.Output.Trim();
     }
 
-    private static void DeleteFixture(string root, string path)
+    internal static void DeleteFixture(string root, string path)
     {
         var absolute = Path.GetFullPath(path);
         var absoluteRoot = Path.GetFullPath(root);

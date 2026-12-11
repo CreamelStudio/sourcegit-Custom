@@ -854,7 +854,7 @@
   <x:String x:Key="Text.RemoteCM.OpenInBrowser" xml:space="preserve">Open In Browser</x:String>
   <x:String x:Key="Text.RemoteCM.Prune" xml:space="preserve">Prune</x:String>
   <x:String x:Key="Text.RemoteCM.SetPushURL" xml:space="preserve">Set Push URL...</x:String>
-  <x:String x:Key="Text.RemoveWorktree" xml:space="preserve">Remove this worktree?</x:String>
+  <x:String x:Key="Text.RemoveWorktree" xml:space="preserve">Remove the selected worktrees and keep their branches?</x:String>
   <x:String x:Key="Text.RemoveWorktree.Force" xml:space="preserve">Force removal, including uncommitted changes</x:String>
   <x:String x:Key="Text.RemoveWorktree.Target" xml:space="preserve">Target:</x:String>
   <x:String x:Key="Text.RenameBranch" xml:space="preserve">Rename Branch</x:String>
@@ -1159,6 +1159,8 @@
   <x:String x:Key="Text.Worktree.Open" xml:space="preserve">Open</x:String>
   <x:String x:Key="Text.Worktree.Path" xml:space="preserve">PATH</x:String>
   <x:String x:Key="Text.Worktree.Remove" xml:space="preserve">Remove</x:String>
+  <x:String x:Key="Text.Worktree.RemoveSelected" xml:space="preserve">Remove {0} selected worktrees...</x:String>
+  <x:String x:Key="Text.Worktree.Missing" xml:space="preserve">Refreshing stopped because the worktree is no longer available. ({0})</x:String>
   <x:String x:Key="Text.Worktree.Unlock" xml:space="preserve">Unlock</x:String>
   <x:String x:Key="Text.Yes" xml:space="preserve">YES</x:String>
   <x:String x:Key="Text.RepositoryTools">Repository tools</x:String>

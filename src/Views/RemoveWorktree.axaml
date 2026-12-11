@@ -17,18 +17,26 @@
                  Text="{DynamicResource Text.RemoveWorktree}"/>
     </StackPanel>
 
-    <Grid Margin="8,16,0,0" RowDefinitions="32,32" ColumnDefinitions="120,*">
+    <Grid Margin="8,16,0,0" RowDefinitions="Auto,32" ColumnDefinitions="Auto,*">
       <TextBlock Grid.Row="0" Grid.Column="0"
                  HorizontalAlignment="Right"
                  Margin="8,0"
                  Text="{DynamicResource Text.RemoveWorktree.Target}"/>
-      <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="Auto,*">
-        <Path Grid.Column="0" Width="12" Height="12" Data="{StaticResource Icons.Worktree}"/>
-        <TextBlock Grid.Column="1" Margin="8,0,0,0" TextTrimming="CharacterEllipsis">
-          <Run Text="{Binding Target.Name}"/>
-          <Run Text="{Binding Target.FullPath}" Foreground="{DynamicResource Brush.FG2}"/>
-        </TextBlock>
-      </Grid>
+      <ScrollViewer Grid.Row="0" Grid.Column="1" MaxHeight="200">
+        <ItemsControl ItemsSource="{Binding Targets}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:Worktree">
+              <Grid Margin="0,4" ColumnDefinitions="Auto,*">
+                <Path Width="12" Height="12" Data="{StaticResource Icons.Worktree}"/>
+                <StackPanel Grid.Column="1" Margin="8,0">
+                  <TextBlock Text="{Binding Name}"/>
+                  <TextBlock Text="{Binding FullPath}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.FG2}"/>
+                </StackPanel>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
 
       <CheckBox Grid.Row="1" Grid.Column="1"
                 Content="{DynamicResource Text.RemoveWorktree.Force}"

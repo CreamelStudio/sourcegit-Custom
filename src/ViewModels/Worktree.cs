@@ -23,6 +23,7 @@ namespace SourceGit.ViewModels
 
         public string FullPath => Backend.FullPath;
         public string Head => Backend.Head;
+        public bool CanRemove => !IsMain && !IsCurrent && !IsLocked;
 
         public Worktree(DirectoryInfo repo, Models.Worktree wt, bool isMain, bool isLast)
         {
@@ -57,13 +58,13 @@ namespace SourceGit.ViewModels
 
             var wtDir = new DirectoryInfo(Backend.FullPath);
             var test = new DirectoryInfo(branch.WorktreePath);
-            return test.FullName.Equals(wtDir.FullName, StringComparison.Ordinal);
+            return test.FullName.Equals(wtDir.FullName, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
         }
 
         private bool IsCurrentWorktree(DirectoryInfo repo, Models.Worktree wt)
         {
             var wtDir = new DirectoryInfo(wt.FullPath);
-            return wtDir.FullName.Equals(repo.FullName, StringComparison.Ordinal);
+            return wtDir.FullName.Equals(repo.FullName, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal);
         }
 
         private string GenerateName()

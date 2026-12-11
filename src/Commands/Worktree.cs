@@ -174,7 +174,7 @@ namespace SourceGit.Commands
             return await ExecAsync().ConfigureAwait(false);
         }
 
-        internal async Task<Models.Worktree> FindLinkedForBranchAsync(string branch)
+        internal async Task<Models.Worktree> FindLinkedForBranchAsync(string branch, string fullpath = null)
         {
             var worktrees = await ReadRegisteredAsync().ConfigureAwait(false);
             var current = Path.TrimEndingDirectorySeparator(Path.GetFullPath(WorkingDirectory));
@@ -182,32 +182,28 @@ namespace SourceGit.Commands
             for (var i = 1; i < worktrees.Count; i++)
             {
                 var worktree = worktrees[i];
-                if (worktree.Branch == branch && !Path.GetFullPath(worktree.FullPath).Equals(current, pathComparison))
+                if (worktree.Branch == branch && (fullpath == null || fullpath == worktree.FullPath) &&
+                    !Path.GetFullPath(worktree.FullPath).Equals(current, pathComparison))
                     return worktree;
             }
 
             return null;
         }
 
-        internal async Task<bool> RemoveForBranchAsync(string branch, string fullpath, bool force)
+        internal async Task<bool> RemoveAsync(Models.Worktree target, bool force)
         {
-            var worktree = await FindLinkedForBranchAsync(branch).ConfigureAwait(false);
-            if (worktree?.FullPath != fullpath)
+            var worktree = await FindLinkedForBranchAsync(target.Branch, target.FullPath).ConfigureAwait(false);
+            if (worktree == null || (target.IsDetached && (!worktree.IsDetached || worktree.Head != target.Head)))
             {
                 if (RaiseError)
                     RaiseException(App.Text("DeleteBranch.WorktreeChanged"));
                 return false;
             }
 
-            return await RemoveAsync(fullpath, force).ConfigureAwait(false);
-        }
-
-        public async Task<bool> RemoveAsync(string fullpath, bool force)
-        {
             if (force)
-                Args = $"worktree remove -f {fullpath.Quoted()}";
+                Args = $"worktree remove -f {target.FullPath.Quoted()}";
             else
-                Args = $"worktree remove {fullpath.Quoted()}";
+                Args = $"worktree remove {target.FullPath.Quoted()}";
 
             return await ExecAsync().ConfigureAwait(false);
         }

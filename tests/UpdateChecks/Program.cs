@@ -23,6 +23,13 @@ if (args.Length == 1 && args[0] == "--window-title-checks")
     return;
 }
 
+if (args is ["--worktree-checks"])
+{
+    await WorktreeChecks.RunAsync();
+    await PresetChecks.CheckLauncherAsync();
+    return;
+}
+
 if (args.Length == 5 && args[0] == "--background-submit")
 {
     await WorkspaceChecks.SubmitAsync(args[1], args[2], args[3], args[4]);
@@ -163,7 +170,7 @@ try
     await SubmoduleDiscardChecks.RunAsync();
     await CommitFilterChecks.RunAsync();
     await WorkspaceChecks.RunAsync();
-PresetChecks.CheckLauncher();
+    await PresetChecks.CheckLauncherAsync();
 }
 catch (Exception ex)
 {

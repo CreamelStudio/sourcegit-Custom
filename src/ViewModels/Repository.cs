@@ -21,6 +21,8 @@ namespace SourceGit.ViewModels
         }
 
         internal string CommonDirectory => _gitCommonDir;
+        internal bool IsMissingWorktree => GitDir != _gitCommonDir &&
+            (!File.Exists(Path.Combine(FullPath, ".git")) || !Directory.Exists(GitDir));
 
         public string FullPath
         {
@@ -573,7 +575,7 @@ namespace SourceGit.ViewModels
                 _ = lifetime.CancelAsync().ContinueWith(_ => lifetime.Dispose(), TaskScheduler.Default);
 
             var commitMessage = _workingCopy.CommitMessage;
-            if (!string.IsNullOrEmpty(commitMessage) && _workingCopy.InProgressContext != null)
+            if (!string.IsNullOrEmpty(commitMessage) && _workingCopy.InProgressContext != null && Directory.Exists(GitDir))
                 File.WriteAllText(Path.Combine(GitDir, "MERGE_MSG"), commitMessage);
 
             _uiStates.LastCommitMessage = commitMessage;
@@ -1691,6 +1693,12 @@ namespace SourceGit.ViewModels
 
             var normalizedPath = worktree.FullPath.Replace('\\', '/').TrimEnd('/');
             App.GetLauncher().OpenRepositoryInTab(normalizedPath, null);
+        }
+
+        public void RemoveWorktrees(Worktree[] targets)
+        {
+            if (targets.Length > 0 && Array.TrueForAll(targets, w => w is { CanRemove: true }) && CanCreatePopup())
+                ShowPopup(new RemoveWorktree(this, targets));
         }
 
         public async Task LockWorktreeAsync(Worktree worktree)
